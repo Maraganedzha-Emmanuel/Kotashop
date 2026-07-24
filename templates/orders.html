@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customers Orders</title>
+
+</head>
+
+<body>
+    <h1>Customers Orders</h1>
+
+    <table border="1">
+        <tr>
+            <th>Orders ID</th>
+            <th>Name</th>
+            <th>Favorite kota</th>
+            <th>Action</th>
+        </tr>
+
+        {% for order in orders %}
+        <tr>
+            <td>{{ order[0] }}</td>
+            <td>{{ order[1] }}</td>
+            <td>{{ order[2] }}</td>
+            <td>
+                <a href="/edit/{{ order[0] }}">Edit</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+
+</html>
