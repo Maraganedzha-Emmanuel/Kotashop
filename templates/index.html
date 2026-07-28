@@ -1,41 +1,23 @@
-<!DOCTYPE html>
+{% extends "base.html" %}
 
-<head>
+{% block content %}
 
-    <title>kota shop</title>
+<h2>Order your Kota</h2>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<form action="/order" method="POST">
 
-</head>
+    <label>Name:</label><br>
+    <input type="text" name="name" placeholder="Enter your name"><br><br>
 
-<body>
-    <h1>Welcome to kata shop</h1>
+    <label>Favorite Kota:</label><br>
+    <input type="text" name="kota" placeholder="Enter your favorite kota"><br><br>
 
-    <nav>
-        <a href="/">Home</a> |
-        <a href="/menu">Menu</a> |
-        <a href="/orders">Orders</a>|
-        <a href="/about">About</a> |
-        <a href="/contact">Contact</a>
-    </nav>
+    <button>Submit</button>
 
-    <h2>Order your kota</h2>
-    <form action="/order" method="POST">
-        <label>Name:</label><br>
-        <input type="text" name="name" placeholder="Enter your name"><br><br>
+</form>
 
-        <label>Favorite kota:</label>
-        <input type="text" name="kota" placeholder="Enter your favorite kota"><br><br>
+<h2>Find your menu</h2>
 
-        <button>Submit</button>
-    </form>
+<p>Get comfortable</p>
 
-    <h2>find your menu</h2>
-    <p>get comfortable</p>
-
-    <h2>menu</h2>
-    <p>kotas price and deals</p>
-
-</body>
-
-</html>
+{% endblock %}

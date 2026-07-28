@@ -1,7 +1,8 @@
 import psycopg
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, session, redirect
 
 app = Flask(__name__)
+app.secret_key = "mysecretkey123"
 
 
 conn = psycopg.connect(
@@ -36,12 +37,17 @@ def content():
 
 @app.route("/order", methods=["POST"])
 def order():
+
+    if "user_id" not in session:
+        return redirect("/login")
+
     name = request.form["name"]
     kota = request.form["kota"]
+    user_id = session["user_id"]
 
     cur.execute(
-        "INSERT INTO orders (name, favorite_kota) VALUES (%s, %s)",
-        (name, kota)
+        "INSERT INTO orders (name, favorite_kota, user_id) VALUES (%s, %s,%s)",
+        (name, kota, user_id)
     )
 
     conn.commit()
@@ -50,7 +56,16 @@ def order():
 
 @app.route("/orders")
 def orders():
-    cur.execute("SELECT * FROM orders")
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    if session["role"] == "admin":
+        cur.execute("SELECT * FROM orders")
+    else:
+        cur.execute("SELECT * FROM orders WHERE user_id=%s",
+                    (session["user_id"],))
+
     orders = cur.fetchall()
     return render_template("orders.html", orders=orders)
 
@@ -108,11 +123,21 @@ def login():
         user = cur.fetchone()
 
         if user:
-            return "Login Successful!"
+            session["user_id"] = user[0]
+            session["username"] = user[1]
+            session["role"] = user[3]
+
+            return redirect("/")
 
         return "Invalid username or password."
 
     return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/")
 
 
 if __name__ == "__main__":
