@@ -46,6 +46,10 @@ def order():
     kota = request.form["kota"]
     user_id = session["user_id"]
 
+    if not name or not kota:
+        flash("Please fill in all fields.", "danger")
+        return redirect("/")
+
     cur.execute(
         "INSERT INTO orders (name, favorite_kota, user_id) VALUES (%s, %s,%s)",
         (name, kota, user_id)
@@ -97,7 +101,22 @@ def register():
 
     if request.method == "POST":
         username = request.form["username"]
+
         password = generate_password_hash(request.form["password"])
+
+        if not username or not request.form["password"]:
+            flash("Username and password are required.", "danger")
+            return redirect("/register")
+
+        cur.execute("SELECT * FROM users WHERE username = %s",
+                    (username,)
+                    )
+
+        existing_user = cur.fetchone()
+
+        if existing_user:
+            flash("Username already exists. Choose another one.", "warning")
+            return redirect("/register")
 
         cur.execute("INSERT INTO users (username, password, role) VALUES( %s, %s, %s)",
                     (username, password,  "customer")
@@ -105,8 +124,8 @@ def register():
 
         conn.commit()
 
-    flash("Registration Successful! Please log in.", "success")
-    return redirect("/login")
+        flash("Registration Successful! Please log in.", "success")
+        return redirect("/login")
 
     return render_template("register.html")
 
