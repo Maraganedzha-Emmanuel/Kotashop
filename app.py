@@ -1,5 +1,6 @@
 import psycopg
-from flask import Flask, render_template, request, session, redirect
+from flask import Flask, render_template, request, session, redirect, flash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "mysecretkey123"
@@ -96,14 +97,16 @@ def register():
 
     if request.method == "POST":
         username = request.form["username"]
-        password = request.form["password"]
+        password = generate_password_hash(request.form["password"])
 
         cur.execute("INSERT INTO users (username, password, role) VALUES( %s, %s, %s)",
                     (username, password,  "customer")
                     )
 
         conn.commit()
-        return "Registration Successful!"
+
+    flash("Registration Successful! Please log in.", "success")
+    return redirect("/login")
 
     return render_template("register.html")
 
@@ -112,24 +115,27 @@ def register():
 def login():
 
     if request.method == "POST":
+
         username = request.form["username"]
         password = request.form["password"]
 
         cur.execute(
-            "SELECT * FROM users WHERE username = %s AND password =%s",
-            (username, password)
+            "SELECT * FROM users WHERE username = %s",
+            (username,)
         )
 
         user = cur.fetchone()
 
-        if user:
+        if user and check_password_hash(user[2], password):
+
             session["user_id"] = user[0]
             session["username"] = user[1]
             session["role"] = user[3]
 
             return redirect("/")
 
-        return "Invalid username or password."
+        flash("Invalid username or password.", "danger")
+        return redirect("/login")
 
     return render_template("login.html")
 
@@ -137,6 +143,7 @@ def login():
 @app.route("/logout")
 def logout():
     session.clear()
+    flash("You have been logged out.", "info")
     return redirect("/")
 
 

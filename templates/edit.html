@@ -1,26 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit order</title>
-</head>
+{% block content %}
 
-<body>
-    <h1>Edit order</h1>
+<h1>Edit order</h1>
 
-    <form action="/update/{{ order[0] }}" method="POST">
+<form action="/update/{{ order[0] }}" method="POST">
 
-        <label>Name:</label><br>
-        <input type="text" value="{{ order[1]}}" readonly><br><br>
+    <label>Name:</label><br>
+    <input type="text" value="{{ order[1]}}" readonly><br><br>
 
-        <label>Favorite kota:</label><br>
-        <input type="text" name="kota" value="{{ order[2]}}" <br><br>
+    <label>Favorite kota:</label><br>
+    <input type="text" name="kota" value="{{ order[2]}}" <br><br>
 
-        <button type="submit">Update order</button>
-    </form>
+    <button type="submit">Update order</button>
+</form>
 
-</body>
-
-</html>
+{% endblock %}
