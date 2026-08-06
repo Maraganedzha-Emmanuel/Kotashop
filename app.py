@@ -1,17 +1,25 @@
 import psycopg
+import os
+from urllib.parse import urlparse
 from flask import Flask, render_template, request, session, redirect, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "mysecretkey123"
 
+database_url = os.environ.get("DATABASE_URL")
 
-conn = psycopg.connect(
-    host="localhost",
-    dbname="kotashop",
-    user="postgres",
-    password="maraganedzhae"
-)
+if database_url:
+    conn = psycopg.connect(database_url)
+
+else:
+    conn = psycopg.connect(
+        host="localhost",
+        dbname="kotashop",
+        user="postgres",
+        password="maraganedzhae"
+    )
+
 
 cur = conn.cursor()
 
